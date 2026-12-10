@@ -3,9 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light only">
 <title>Turma do Prato Feliz</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
+  :root{color-scheme:light only}
   *{box-sizing:border-box;margin:0;padding:0}
   body{
     font-family:'Baloo 2','Comic Sans MS','Trebuchet MS',sans-serif;
@@ -57,7 +59,14 @@
   /* Chuva */
   #canvasWrap{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.12);touch-action:none}
   canvas{display:block;width:100%;background:linear-gradient(#bdeaff,#e9fbff 70%,#9be38f 70%,#6fcf6a)}
-  .sobre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.88);text-align:center;padding:20px;gap:12px}
+  .sobre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.92);text-align:center;padding:14px;gap:10px;overflow-y:auto}
+  .sobre .btn{font-size:24px;padding:14px 34px}
+  @media(max-width:700px){
+    header{padding:8px 10px}.logo{font-size:21px}.pill{font-size:15px;padding:5px 11px}
+    .btn.cinza{font-size:14px;padding:6px 12px}.topo-jogo .hud{gap:6px}
+    .sobre h2{font-size:24px}.sobre .sub{font-size:16px;margin:0}.legenda{font-size:15px;gap:6px}
+    .tela{padding:6px 8px 30px}
+  }
   .legenda{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:18px}
   .legenda div{background:#fff;padding:6px 14px;border-radius:16px}
   /* Prato */
@@ -192,12 +201,12 @@
     <canvas id="tela" width="900" height="520"></canvas>
     <div class="sobre" id="chuvaInicio">
       <h2>Chuva de Alimentos</h2>
-      <p class="sub">Mexa a cesta com o mouse, o dedo ou as setas do teclado.</p>
+      <button class="btn rosa" onclick="iniciaChuva()">▶ Começar!</button>
+      <p class="sub">Arraste o dedo na tela (ou use o mouse e as setas) para mexer a cesta.</p>
       <div class="legenda">
         <div>🍎🥦🥕💧 = +10 pontos</div>
         <div>🥤🍬🍩 = perde uma vida</div>
       </div>
-      <button class="btn rosa" onclick="iniciaChuva()">Começar!</button>
     </div>
   </div>
 </section>
@@ -390,11 +399,19 @@ function telaFim(jogo, n, texto, repetir){
 const cv = document.getElementById('tela'), cx = cv.getContext('2d');
 let chuva = null;
 
-function abreChuva(){ mostra('chuva'); document.getElementById('chuvaInicio').style.display='flex'; desenhaCenario(); }
+function ajustaCanvas(){
+  // celular em pé: tela de jogo mais alta que larga
+  const w = document.getElementById('canvasWrap').clientWidth || window.innerWidth;
+  if(w < 700){ cv.width = 600; cv.height = Math.round(600 * Math.min(1.6, Math.max(1.1, (window.innerHeight - 170) / w))); }
+  else { cv.width = 900; cv.height = 520; }
+}
+function abreChuva(){ mostra('chuva'); ajustaCanvas(); document.getElementById('chuvaInicio').style.display='flex'; desenhaCenario(); }
 
 function iniciaChuva(){
   som('clique');
   document.getElementById('chuvaInicio').style.display='none';
+  ajustaCanvas();
+  document.getElementById('canvasWrap').scrollIntoView({behavior:'smooth',block:'end'});
   chuva = {x:cv.width/2, alvo:cv.width/2, itens:[], textos:[], pontos:0, vidas:3, tempo:60,
            ultimo:performance.now(), gerador:0, rodando:true, teclas:{}, nuvens:[{x:100,y:70},{x:500,y:50},{x:780,y:100}]};
   chuva.relogio = setInterval(()=>{
@@ -430,7 +447,7 @@ function desenhaCenario(nuvens){
     [[0,0,26],[28,-10,32],[60,0,24]].forEach(([dx,dy,r])=>{cx.beginPath();cx.arc(n.x+dx,n.y+dy,r,0,Math.PI*2);cx.fill();});
   });
   // flores na grama
-  for(let i=0;i<14;i++){
+  for(let i=0;i<Math.ceil(cv.width/65);i++){
     cx.font='22px serif'; cx.fillText(i%2?'🌼':'🌷', 30+i*65, cv.height-14);
   }
 }
